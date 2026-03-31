@@ -1,0 +1,151 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro iPhone Store</title>
+<style>
+body { margin:0; font-family:-apple-system, BlinkMacSystemFont, sans-serif; background:#0d0d0d; color:#fff; scroll-behavior:smooth; }
+header { background:rgba(0,0,0,0.7); backdrop-filter:blur(12px); padding:20px; text-align:center; font-size:24px; position:sticky; top:0; z-index:10; }
+.container { padding:20px; display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px; }
+.card { background:linear-gradient(145deg,#111,#1a1a1a); border-radius:20px; padding:15px; text-align:center; transition:all 0.4s ease; opacity:0; transform:translateY(40px); }
+.card.show { opacity:1; transform:translateY(0); }
+.card:hover { transform:translateY(-10px) scale(1.03); }
+.card img { width:100%; border-radius:12px; }
+.price { color:#00ffcc; }
+.stock { margin:8px 0; font-size:14px; }
+.in { color:#00ff88; } .out { color:red; }
+button { margin:5px; padding:10px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; }
+.buy { background:#00ffcc; }
+.cart { background:#222; color:#fff; }
+.checkout { background:#25D366; color:#000; width:100%; margin-top:10px; }
+#cartBox { position:fixed; right:0; top:0; width:270px; height:100%; background:#111; padding:15px; overflow-y:auto; border-left:1px solid #222; }
+</style>
+</head>
+<body><header>🍎 Pro iPhone Store</header><div id="cartBox">
+<h3>🛒 Cart</h3>
+<ul id="cartItems"></ul>
+<p id="total">Total: $0</p>
+<button class="checkout" onclick="checkoutWhatsApp()">Checkout via WhatsApp</button>
+</div><div class="container"><div class="card">
+<img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569">
+<h3>iPhone 15 Pro Max</h3>
+<p class="price">$1199</p>
+<p class="stock in">In Stock</p>
+<button class="buy" onclick="orderWhatsApp('iPhone 15 Pro Max')">Buy Now</button>
+<button class="cart" onclick="addToCart('iPhone 15 Pro Max','in')">Add to Cart</button>
+</div><div class="card">
+<img src="https://images.unsplash.com/photo-1695048210438-9f8d1cfd5b03">
+<h3>iPhone 15 Pro</h3>
+<p class="price">$999</p>
+<p class="stock out">Out of Stock</p>
+<button class="buy" onclick="orderWhatsApp('iPhone 15 Pro')">Buy Now</button>
+<button class="cart" onclick="addToCart('iPhone 15 Pro','out')">Add to Cart</button>
+</div></div><script>
+let prices = {
+  "iPhone 15 Pro Max": 1199,
+  "iPhone 15 Pro": 999
+};
+
+let cart = JSON.parse(localStorage.getItem('cart')) || [];
+let cartTotal = 0;
+
+function saveCart() {
+  localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+function orderWhatsApp(product) {
+  let number = '27780167244';
+  let message = `Hello, I want to buy ${product}`;
+  let url = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  window.open(url, '_blank');
+}
+
+function addToCart(product, stock) {
+  if (stock === 'out') {
+    alert('This item is out of stock!');
+    return;
+  }
+
+  cart.push(product);
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  let list = document.getElementById('cartItems');
+  list.innerHTML = '';
+  cartTotal = 0;
+
+  cart.forEach((product, index) => {
+    let li = document.createElement('li');
+    li.textContent = product + ' - $' + prices[product] + ' ❌';
+
+    li.onclick = function () {
+      cart.splice(index, 1);
+      saveCart();
+      renderCart();
+    };
+
+    list.appendChild(li);
+    cartTotal += prices[product];
+  });
+
+  document.getElementById('total').textContent = 'Total: $' + cartTotal;
+}
+
+function checkoutWhatsApp() {
+  if (cart.length === 0) {
+    alert('Your cart is empty!');
+    return;
+  }
+
+  let number = '27780167244';
+  let message = 'Hello, I want to order:%0A';
+
+  cart.forEach(item => {
+    message += `- ${item} ($${prices[item]})%0A`;
+  });
+
+  message += `%0ATotal: $${cartTotal}`;
+
+  let url = `https://wa.me/${number}?text=${message}`;
+  window.open(url, '_blank');
+}
+
+// Apple-style fade-in animation
+let cards = document.querySelectorAll('.card');
+let observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('show');
+    }
+  });
+});
+
+cards.forEach(card => observer.observe(card));
+
+// Load saved cart
+renderCart();
+
+
+// SIMPLE PAYMENT (Stripe Checkout example)
+function payWithCard() {
+  if (cart.length === 0) {
+    alert('Cart is empty');
+    return;
+  }
+
+  alert('Payment integration requires Stripe account. This is demo redirect.');
+  window.open('https://buy.stripe.com/test_4gw5kC3example', '_blank');
+}
+
+</script><!-- PAYMENT BUTTON --><script>
+document.addEventListener('DOMContentLoaded', () => {
+  let btn = document.createElement('button');
+  btn.textContent = '💳 Pay with Card';
+  btn.className = 'checkout';
+  btn.onclick = payWithCard;
+  document.getElementById('cartBox').appendChild(btn);
+});
+</script></body>
+</html>
